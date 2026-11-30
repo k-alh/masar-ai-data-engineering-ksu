@@ -1,0 +1,17 @@
+# Day 1 reflection
+
+## Question
+
+Bronze contains 144 trip receipt rows, but only 72 unique trip IDs. How many business trips do you have, and why should the raw receipt history be retained?
+
+## My first answer
+
+There are 72 unique business trips. Retaining the raw history ensures Bronze preserves the full delivery lineage so downstream stages can handle deduplication explicitly.
+
+## Evidence from my run
+
+Observed 144 bronze_trip_receipts and 72 unique_trips from the Day 1 metrics report.
+
+## What I corrected after discussion
+
+[Add a correction if needed, keeping your first answer.]
