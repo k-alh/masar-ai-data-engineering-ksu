@@ -1,32 +1,36 @@
 # Day 1 — Lab 02 evidence notes
 
-**Status: PENDING.** Complete the prompts with your own observations and evidence paths. This file is not a completed learner answer.
-
-
 [Course home](https://github.com/almiyead-rgb/masar-ai-data-engineering-ksu)
-
-Notebook setup creates your working copy under `student/` and preserves existing notes. Fill it with your own observed evidence before the daily save. An unchanged template is not completed evidence.
 
 ## Identity
 
-Record lab number, run date, code commit/version, environment and dataset manifest hash.
+- Lab: 02, cost and local scan evidence
+- Run date: 2026-11-30
+- Code: `almiyead-rgb/masar-ai-data-engineering-ksu`, main branch. The run output did not print the commit; `e5d3d6977e9ae159b2df23e6d41625fd1029131f` was the branch head when these notes were written.
+- Environment: Google Colab, Python 3.12.13, OpenJDK 17.0.19, Spark 3.5.8, delta-spark 3.3.3
+- Dataset: MASAR_SMALL_V1, manifest SHA-256 `20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3`
 
 ## What ran
 
-Name the notebook and cells/scripts executed. State any missing dependency or skipped section explicitly.
+The Lab 02 cell of [`day01/STUDENT.ipynb`](../../day01/STUDENT.ipynb): the cost model and a Spark scan benchmark on the Lab 01 workspace. The saved outputs show no errors.
 
 ## Evidence and interpretation
 
-Link the saved output and explain what it proves, what it does not prove and the row/grain definition.
+Evidence: [cost_model_result.json](../results/day01/day01_bronze_4iazftyx/reports/cost_model_result.json) and [benchmark.json](../results/day01/day01_bronze_4iazftyx/reports/benchmark.json).
+
+- Cost model (hypothetical teaching units, TU): always-on 1460, scheduled 185, difference 1275. These are arithmetic results of stated assumptions, not prices.
+- Scan: CSV and Delta version 0 returned the same 72 rows and fare total 1794.60. Median time was 0.242 s for CSV and 2.008 s for Delta.
+- Grain: one row per trip in the 72-row population; the query returns one aggregate result.
+- This shows both reads give equal results and that CSV was faster in this run. It does not show cloud cost, production scale or a general ranking of the formats.
 
 ## Rerun and recovery
 
-Record repeat-run comparisons and distinguish content equality from changing run timestamps.
+One warm-up and four measured repetitions per format, alternating which ran first. Result content matched (identical payload hashes), while timings varied: CSV 0.208–0.393 s, Delta 1.442–2.882 s. A second full notebook run was not recorded.
 
 ## Decision and next step
 
-Explain your decision and one observed issue or limitation; do not fill this template with invented PASS results.
+Decision: for the modelled workload of 2 work hours per day, scheduled operation is preferred. It stops being cheaper beyond 23.25 work hours per day (at 23.75 hours it costs 1490 TU against 1460). Limitation: the sample is tiny and OS, JVM and metadata caches were not controlled. Next step: continue to Silver with Delta for its table history, not for a speed claim.
 
 ## Daily question
 
-Keep your daily question answer in `REFLECTION.md` in this same folder. Use this lab note for the evidence and interpretation requested above.
+See [REFLECTION.md](REFLECTION.md).
