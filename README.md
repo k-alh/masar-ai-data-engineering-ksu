@@ -3,6 +3,11 @@
 
 **SDA-DSC-214 · King Saud University students · Instructor: Meaad Al-Marri**
 
+### Team
+
+1. Khalid Alhaidary
+2. Naif Alsmari
+
 Build one Mini-Lakehouse across five evenings. You will keep raw data, produce trusted trip records, apply corrections, ingest events, reject defective data and serve AI/BI consumers. Run every lab in **Google Colab** and save your work to **your own GitHub repository each day**.
 
 [Open the learning portal](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/) · [Start here](docs/START_HERE.md) · [Project brief](project/README.md) · [Compare results](docs/EXPECTED_OUTPUTS.md) · [Submit your project](project/SUBMISSION.md)
