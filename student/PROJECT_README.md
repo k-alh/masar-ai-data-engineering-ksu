@@ -16,6 +16,20 @@ The project supplies reconciled outputs from one trusted source: Gold demand and
 
 Source CSV and NDJSON files → **Bronze** (every receipt kept, Delta) → **Silver** (one current row per `trip_id` or `event_id`) → **Gold/BI/AI** serving release.
 
+```mermaid
+flowchart LR
+    S[Source CSV and NDJSON<br/>trips, drivers, GPS] --> B[Bronze Delta<br/>every receipt kept]
+    K[Kafka GPS topic] -->|Structured Streaming<br/>+ checkpoint| B
+    B --> SV[Silver Delta<br/>one row per trip_id / event_id<br/>revision-aware MERGE]
+    SV -.->|dbt models + tests| SV
+    SV --> Q{Great Expectations<br/>quality gate}
+    Q -->|fail| QR[Quarantine<br/>with reason codes]
+    Q -->|pass: 75 trips| G[Gold release<br/>8 Delta products]
+    SV -->|217 GPS events| G
+    G --> BI[BI star schema<br/>fact_trips + 3 dimensions]
+    G --> AI[AI features at cutoff<br/>+ unobserved labels]
+```
+
 - **Spark** runs every transformation and test.
 - **Delta Lake** stores each layer with version history, constraints, MERGE corrections, time travel and RESTORE.
 - **dbt** (dbt-spark) re-expresses the Silver logic as tested SQL models.
