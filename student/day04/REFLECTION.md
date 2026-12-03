@@ -14,4 +14,4 @@ We observed 82 candidate rows, 7 quarantined rows, and 75 approved rows with a t
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+My first answer is right in outcome, but one step should be explicit: the remaining 75 rows form a new candidate that must pass its own quality validation before it is approved. In my run that recheck passed GX with 75 rows (`trusted_and_rechecked_pass_gx: true` in the Day 4 quality report).
