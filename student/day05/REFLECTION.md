@@ -16,4 +16,4 @@ Evidence files: [day05_metrics.json](../results/day05/day05_metrics.json) (`bi.f
 
 ## What I corrected after discussion
 
-No correction needed: my first answer matched the model answer after discussion.
+My first answer was right about the grain, but I left out the time window. The two tables also cover different time windows. `bi.fact_trips` holds every trusted trip (75). Each `ai.zone_hourly_features` row only counts trips that were already available in the 24 hours before the decision cutoff (`2026-06-04T03:05:00Z`, 06:05 Riyadh), for the next hour `04:00Z`. In my run each city had 8 eligible trips (Riyadh 1,230 s, Jeddah 1,350 s, Dammam 1,470 s mean duration), so the features summarise 24 of the 75 trips by design. The 3 future labels stay NULL with status `UNOBSERVED`. No trips were lost.
