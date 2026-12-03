@@ -14,4 +14,4 @@ Observed 144 bronze_trip_receipts and 72 unique_trips from the Day 1 metrics rep
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: my first answer matched the model answer after discussion.
