@@ -15,9 +15,11 @@
 | Bronze stream (Day 4) | Kafka topic | Structured Streaming with checkpoint | `mini_lakehouse/bronze/gps_stream/…` | Engineers only |
 | Silver (Days 2–3) | Bronze trips | One row per `trip_id`, revision-aware MERGE | `mini_lakehouse/silver/trips` | Engineers and analysts |
 | Quality (Day 4) | Silver candidate | GX checkpoint and rule policy `MASAR_QUALITY_V1` | approved table and `mini_lakehouse/quarantine/day04/…` | Approved table for analysts; quarantine for data stewards only |
-| Gold/BI (Day 5) | Approved Silver | Aggregates | BI outputs | BI consumers, with aggregates instead of raw driver or trip identifiers |
+| Gold (Day 5) | Approved Silver and GPS events | Aggregates by zone/hour and driver/day | `gold.zone_hourly_demand`, `gold.driver_daily` | Analysts and BI consumers |
+| BI star schema (Day 5) | Approved Silver and GPS events | Trip-grain fact and dimensions | `bi.fact_trips` (has `trip_id`), `bi.dim_driver` (has `driver_id`), `bi.dim_zone`, `bi.dim_date` | BI developers building reports; report viewers see aggregates |
+| AI (Day 5) | Approved Silver | Features at a cutoff, unobserved labels | `ai.zone_hourly_features`, `ai.zone_hourly_labels` | Data scientists |
 
-Raw identifiers (trip, driver and event IDs, GPS coordinates) stay in Bronze and Silver. BI outputs are meant to use aggregates such as city and day totals. These access levels are design decisions; permission enforcement was not tested.
+Raw GPS coordinates and event IDs stay in Bronze and Silver; no serving product exposes them. The BI star schema does carry `trip_id` and `driver_id`, because a trip-grain fact table needs a unique key and a driver dimension needs the driver's identifier. In this project those IDs are synthetic (`SYN_` prefix), so they identify no real person. With real data, the design decision would be to replace them with surrogate keys and give report viewers only the zone, date and driver-day aggregates, keeping row-level access for BI developers. These access levels are design decisions; permission enforcement and pseudonymisation were not implemented or tested.
 
 ## Quality and retention
 

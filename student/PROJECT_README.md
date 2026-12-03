@@ -46,6 +46,8 @@ Course code: `almiyead-rgb/masar-ai-data-engineering-ksu`, main branch (the runs
 
 To continue a day: open that day's notebook in Colab, select the Python 3.12 runtime, run the setup cell, then allow the Drive mount. The notebook finds the previous day's `dayNN_handoff.zip` in `MyDrive/Masar_Project` (or accepts an upload) and restores it into a separate workspace, leaving older work unchanged.
 
+Note on the saved notebooks: the Day 3, 4 and 5 notebooks keep all their cell outputs, but their cells show no execution numbers (`[ ]` instead of `[1]`, `[2]`, …), because they were saved to GitHub without the counters. The outputs are from our own runs: each one names our restored workspace `outputs/day01_bronze_4iazftyx`, the Day 3 outputs print the business digests `0d16e279…` and `1321d375…` found in [day03_transactions.json](results/day03/day01_bronze_4iazftyx/reports/day03_transactions.json), the Day 4 outputs print quality run `cb975f1d…` matching the [Day 4 quality summary](results/day04/day01_bronze_4iazftyx/reports/day04_quality_latest.json), and the handoff SHA-256 printed by each day's save cell identifies the archive kept on Drive.
+
 ## My observed results
 
 | Stage | My observed result | Evidence path |

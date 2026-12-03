@@ -12,6 +12,8 @@ No, it should not become SAR 28. The merge operation is revision-aware and sets 
 
 Observed corrected_fare_sar as 23.00 and total_fare_sar as 1880.60 for 75 trips in the lab04a output metrics.
 
+Evidence files: [day03_metrics.json](../results/day03/day03_metrics.json) (`corrected_fare_sar: 23.00`, `total_fare_sar: 1880.60`, `silver_trips: 75`) and [day03_transactions.json](../results/day03/day01_bronze_4iazftyx/reports/day03_transactions.json), where the replay of the same revision kept the same business digest.
+
 ## What I corrected after discussion
 
 No correction needed: my first answer matched the model answer after discussion.

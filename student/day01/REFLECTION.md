@@ -12,6 +12,8 @@ There are 72 unique business trips. Retaining the raw history ensures Bronze pre
 
 Observed 144 bronze_trip_receipts and 72 unique_trips from the Day 1 metrics report.
 
+Evidence files: [day01_metrics.json](../results/day01/day01_metrics.json) (`bronze_trip_receipts: 144`, `unique_trips: 72`) and [bronze.json](../results/day01/day01_bronze_4iazftyx/reports/bronze.json).
+
 ## What I corrected after discussion
 
 No correction needed: my first answer matched the model answer after discussion.
