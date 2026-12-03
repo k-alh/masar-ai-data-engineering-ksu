@@ -1,10 +1,5 @@
 # My Masar Mini-Lakehouse project
 
-**Status: PENDING.** Complete the prompts with your own observations and evidence paths. This file is not a completed learner answer.
-
-
-Complete this file as `student/PROJECT_README.md`. Add a link from your repository's root `README.md` to this completed project write-up. Replace every prompt with your own work and observations.
-
 ## Course credit
 
 Developed as part of **Modern Data Engineering for AI Systems (SDA-DSC-214)**, using course materials by **Meaad Al-Marri**. [SDAIA Academy](https://github.com/SDAIAAcademy). #SDAIAAcademy
@@ -13,38 +8,60 @@ Based on [the course repository](https://github.com/almiyead-rgb/masar-ai-data-e
 
 ## Business problem
 
-Describe why repeated deliveries, late trips and fare corrections can make transport reports disagree. Explain which outputs your project supplies.
+Masar's feeds deliver the same trip more than once, send some trips late and later publish approved fare corrections. A report that simply counts what arrived overstates trips and fares, and two reports built at different times disagree. In my run, Bronze held 144 trip receipts for only 72 trips, and three late trips and one fare correction changed the totals after the first load.
+
+The project supplies reconciled outputs from one trusted source: Gold demand and driver summaries, a BI star schema (one fact table and three dimensions) and AI feature and label tables built at a decision cutoff. All of them agree on 75 trips, SAR 1,880.60 and 217 distinct GPS events.
 
 ## Architecture
 
-Describe your source-to-Bronze-to-Silver-to-Gold path and the roles of Spark, Delta, dbt, Kafka and Great Expectations. State where computation runs and where you keep the recovery copy.
+Source CSV and NDJSON files → **Bronze** (every receipt kept, Delta) → **Silver** (one current row per `trip_id` or `event_id`) → **Gold/BI/AI** serving release.
+
+- **Spark** runs every transformation and test.
+- **Delta Lake** stores each layer with version history, constraints, MERGE corrections, time travel and RESTORE.
+- **dbt** (dbt-spark) re-expresses the Silver logic as tested SQL models.
+- **Kafka** carries the GPS stream into Bronze through checkpointed Structured Streaming.
+- **Great Expectations** gates candidate data; failing rows go to quarantine with a reason code.
+
+Computation runs in Google Colab (CPU runtime 2026.07). The recovery copy is the daily handoff ZIP kept on my Google Drive in `MyDrive/Masar_Project`. This repository holds the notebooks, notes and small reports, not the full Delta tables.
 
 ## How to run
 
-Link your five notebooks. State the course code version and environment record. Explain how to restore the previous day's handoff before continuing in Colab.
+Notebooks: [Day 1](../day01/STUDENT.ipynb), [Day 2](../day02/STUDENT.ipynb), [Day 3](../day03/STUDENT.ipynb), [Day 4](../day04/STUDENT.ipynb), [Day 5](../day05/STUDENT.ipynb).
+
+Course code: `almiyead-rgb/masar-ai-data-engineering-ksu`, main branch (the runs did not print a commit; see [runtime_preflight.json](results/day01/runtime_preflight.json) for the environment). Environment: Colab runtime 2026.07, Python 3.12.13, OpenJDK 17, PySpark 3.5.8, delta-spark 3.3.3, dbt-core 1.9.8, dbt-spark 1.9.1, Great Expectations 1.7.0, kafka-python 2.2.15.
+
+To continue a day: open that day's notebook in Colab, select the Python 3.12 runtime, run the setup cell, then allow the Drive mount. The notebook finds the previous day's `dayNN_handoff.zip` in `MyDrive/Masar_Project` (or accepts an upload) and restores it into a separate workspace, leaving older work unchanged.
 
 ## My observed results
 
 | Stage | My observed result | Evidence path |
 |---|---|---|
-| Bronze | Fill from your run | Link your report |
-| Silver and dbt | Fill from your run | Link your report |
-| Delta correction | Fill from your run | Link your report |
-| Streaming and quality | Fill from your run | Link your report |
-| AI/BI and final release | Fill from your run | Link your report |
+| Bronze | 144 trip receipts kept for 72 unique trips; version 0 returned 72 rows | [bronze.json](results/day01/day01_bronze_4iazftyx/reports/bronze.json), [Lab 01 notes](day01/LAB01_NOTES.md) |
+| Silver and dbt | 75 trips after 3 late trips, SAR 1,875.60; replays left the business digest unchanged; dbt PASSED_DBT_NATIVE | [day02_silver.json](results/day02/day01_bronze_4iazftyx/reports/day02_silver.json), [dbt_attempt.json](results/day02/dbt_validation_a1ig_n38/reports/dbt_attempt.json) |
+| Delta correction | Version 1→2: approved revision set trip SYN_T0001 to SAR 23.00 (+5.00), total SAR 1,880.60; invalid writes rejected; OPTIMIZE 4→1 files; RESTORE checked | [day03_transactions.json](results/day03/day01_bronze_4iazftyx/reports/day03_transactions.json), [Lab 04 notes](day03/LAB04_NOTES.md) |
+| Streaming and quality | 219 Kafka receipts, 217 unique events across restart, replay and late phases; mixed candidate failed GX, 7 rows quarantined, 75 approved | [streaming.json](results/day04/day01_bronze_4iazftyx/reports/day04_stream_latest.json), [quality.json](results/day04/day01_bronze_4iazftyx/reports/day04_quality_latest.json) |
+| AI/BI and final release | 8 products; BI 75 trips, SAR 1,880.60 (25 per zone); 3 feature rows; 3 labels NULL (unobserved); injected failure left the last release live | [day05_serving_latest.json](results/day05/day01_bronze_4iazftyx/reports/day05_serving_latest.json), [day05_recovery.json](results/day05/day01_bronze_4iazftyx/reports/day05_recovery.json) |
 
 ## Five daily reflections
 
-Link the five files `student/day01/REFLECTION.md` through `student/day05/REFLECTION.md`. From this file inside `student/`, the relative paths are `day01/REFLECTION.md` through `day05/REFLECTION.md`. Keep your first answer, your own observed evidence and any later correction.
+- [Day 1](day01/REFLECTION.md)
+- [Day 2](day02/REFLECTION.md)
+- [Day 3](day03/REFLECTION.md)
+- [Day 4](day04/REFLECTION.md)
+- [Day 5](day05/REFLECTION.md)
 
 ## Governance and limitations
 
-Explain synthetic-data use, purpose, ownership, lineage, permitted access and retention decisions. Identify which controls were executed and which are design decisions. State any unfinished step accurately. The project does not claim production scale, an observed future target or a trained-model accuracy result.
+All data is the course's synthetic MASAR_SMALL_V1 fixture (driver ids such as `SYN_D001`); no real people or trips are involved, which is why this repository can be public. Purpose, ownership, lineage, access and retention are recorded in [GOVERNANCE.md](GOVERNANCE.md), and the architecture choice in [DECISIONS.md](DECISIONS.md).
+
+Executed controls: Bronze receipt retention, Silver deduplication, Delta constraints and schema enforcement, the Great Expectations gate with quarantine, Kafka checkpointing, release-pointer recovery and the serving checks. Design decisions only (not enforced in code): role-based access and the retention periods.
+
+Limitations: the dataset is tiny and one writer, one Kafka broker and one Spark session were used, so there are no claims about production scale, concurrency or failover. The AI tables are features and unobserved labels only; no model was trained and no accuracy is claimed, and no future target was observed. Power BI was not connected.
 
 ## Final version
 
-Repository URL: complete before submission.
+Repository URL: https://github.com/k-alh/masar-ai-data-engineering-ksu
 
-Branch: main, unless you used another agreed branch.
+Branch: main
 
-Commit SHA: copy the final commit ID.
+Commit SHA: the latest commit on `main` at submission (copy it from the repository's commit history when submitting).
