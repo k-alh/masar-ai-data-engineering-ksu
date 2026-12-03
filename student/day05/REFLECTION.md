@@ -14,4 +14,4 @@ Observed 75 rows in bi.fact_trips and 3 rows in ai.zone_hourly_features from the
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: my first answer matched the model answer after discussion.
