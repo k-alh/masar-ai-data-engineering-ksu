@@ -14,4 +14,4 @@ Observed corrected_fare_sar as 23.00 and total_fare_sar as 1880.60 for 75 trips 
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: my first answer matched the model answer after discussion.
