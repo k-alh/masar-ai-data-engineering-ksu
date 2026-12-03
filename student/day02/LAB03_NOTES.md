@@ -30,6 +30,22 @@ Reports: [staging](../results/day02/day01_bronze_4iazftyx/reports/day02_staging_
 
 This shows the results match the course's independent expected values for this fixed dataset. It does not show behaviour with concurrent writers, corrected fares or production data volumes.
 
+### Types, timestamps and labels
+
+- **Types:** the source CSV values arrive as strings in Bronze. Staging casts them to typed columns (fares and distances as `decimal(12,2)`, start and end as timestamps, and `duration_seconds` calculated as end minus start), and `typed_values_match_source_oracle` passed. The raw Bronze rows and source files stay unchanged.
+- **Timestamps:** the source gives Riyadh local time with an offset, for example `2026-06-01T06:00:00+03:00` for `SYN_T0001`. The Spark session runs in UTC, so Silver stores `start_utc` as `2026-06-01T03:00:00Z`, and the business date `trip_date_local` is derived back in Asia/Riyadh. Example: late trip `SYN_LATE001` starts at `23:55+03:00` (`20:55Z`) and ends after midnight, but its `trip_date_local` is 2026-06-01 because the date comes from the local start time.
+- **Labels:** Lab 01 found 10 city labels with extra spaces and lower case (` riyadh `, ` jeddah `, ` dammam `). Staging trims and maps them to one spelling, so Silver has exactly three cities, 25 trips each (Riyadh, Jeddah, Dammam), while the staging table keeps the original text in `raw_city` (and Bronze keeps the untouched rows) for lineage. Vehicle types are trimmed and lower-cased (`sedan` 39, `suv` 36).
+- **Relationships:** drivers are checked for unique IDs before the join (`drivers_unique_and_join_safe` passed), so joining trips to drivers cannot duplicate trips, and every trip links to one of the 6 drivers.
+
+Evidence: [staging report](../results/day02/day01_bronze_4iazftyx/reports/day02_staging_latest.json), [final Silver rows](../results/day02/day01_bronze_4iazftyx/reports/day02_expected_vs_actual.json) and the staging and Silver outputs in the Day 2 notebook.
+
+### Deduplication rule
+
+- **Business key:** `trip_id`. One Silver row per trip, whatever the number of deliveries.
+- **Precedence when several receipts share a `trip_id`:** keep the highest `source_revision`; on a tie, order by source file, source file hash and batch ID, so the same input always produces the same winner.
+- **Conflict rule:** two receipts with the same `trip_id` and `source_revision` but different content stop the run instead of picking one silently.
+- **Our reconciliation task:** our own PySpark check in the notebook printed `{'trips': 75, 'total_fare': Decimal('1875.60')}`, which matches the Silver report.
+
 ## Rerun and recovery
 
 | Silver scenario | Bronze receipts | Silver rows | Delta version |

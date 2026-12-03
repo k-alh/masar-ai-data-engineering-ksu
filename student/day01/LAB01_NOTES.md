@@ -20,6 +20,7 @@ Evidence: [bronze.json](../results/day01/day01_bronze_4iazftyx/reports/bronze.js
 
 - Bronze holds 144 trip receipts (72 in `base_001`, 72 in `replay_002`), 72 distinct trips, 6 drivers and 216 GPS events. All seven Bronze checks passed.
 - Grain: one Bronze trip row is one trip record as received in one delivery batch. `trip_id` identifies the business trip; `_batch_id` identifies the delivery.
+- Business-key task: the notebook's key check printed `Chosen key: trip_id`, `Distinct values: 72`. `driver_id` cannot be the key: the source has only 6 drivers, each driving many trips, so it identifies the driver, not the trip, and would count 6 instead of 72.
 - This shows that source values and source file hashes were preserved, real Delta files and logs exist, and the first 72-row snapshot can still be read.
 - This does not show that the values are accurate for the business, that privacy requirements are met, or that ingestion is exactly-once.
 
