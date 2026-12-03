@@ -1,0 +1,42 @@
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [1]: [fare_sar#7299]
+Batched: false
+Location: InMemoryFileIndex [file:/content/masar-project/data/masar-small-v1/trips.csv]
+ReadSchema: struct<fare_sar:string>
+
+(2) Project
+Output [1]: [cast(fare_sar#7299 as decimal(12,2)) AS fare#7308]
+Input [1]: [fare_sar#7299]
+
+(3) HashAggregate
+Input [1]: [fare#7308]
+Keys: []
+Functions [3]: [partial_count(1), partial_count(fare#7308), partial_sum(fare#7308)]
+Aggregate Attributes [4]: [count#7321L, count#7322L, sum#7323, isEmpty#7324]
+Results [4]: [count#7325L, count#7326L, sum#7327, isEmpty#7328]
+
+(4) Exchange
+Input [4]: [count#7325L, count#7326L, sum#7327, isEmpty#7328]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=3135]
+
+(5) HashAggregate
+Input [4]: [count#7325L, count#7326L, sum#7327, isEmpty#7328]
+Keys: []
+Functions [3]: [count(1), count(fare#7308), sum(fare#7308)]
+Aggregate Attributes [3]: [count(1)#7311L, count(fare#7308)#7313L, sum(fare#7308)#7315]
+Results [3]: [count(1)#7311L AS rows#7312L, count(fare#7308)#7313L AS nonnull_fares#7314L, sum(fare#7308)#7315 AS fare_total#7316]
+
+(6) AdaptiveSparkPlan
+Output [3]: [rows#7312L, nonnull_fares#7314L, fare_total#7316]
+Arguments: isFinalPlan=false
+
+

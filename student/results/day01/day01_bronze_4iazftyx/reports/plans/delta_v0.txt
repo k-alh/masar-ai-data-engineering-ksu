@@ -1,0 +1,42 @@
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [1]: [fare_sar#7334]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/content/masar-project/outputs/day01_bronze_4iazftyx/mini_lakehouse/bronze/trips]
+ReadSchema: struct<fare_sar:string>
+
+(2) Project
+Output [1]: [cast(fare_sar#7334 as decimal(12,2)) AS fare#7351]
+Input [1]: [fare_sar#7334]
+
+(3) HashAggregate
+Input [1]: [fare#7351]
+Keys: []
+Functions [3]: [partial_count(1), partial_count(fare#7351), partial_sum(fare#7351)]
+Aggregate Attributes [4]: [count#7828L, count#7829L, sum#7830, isEmpty#7831]
+Results [4]: [count#7832L, count#7833L, sum#7834, isEmpty#7835]
+
+(4) Exchange
+Input [4]: [count#7832L, count#7833L, sum#7834, isEmpty#7835]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=3287]
+
+(5) HashAggregate
+Input [4]: [count#7832L, count#7833L, sum#7834, isEmpty#7835]
+Keys: []
+Functions [3]: [count(1), count(fare#7351), sum(fare#7351)]
+Aggregate Attributes [3]: [count(1)#7354L, count(fare#7351)#7356L, sum(fare#7351)#7358]
+Results [3]: [count(1)#7354L AS rows#7355L, count(fare#7351)#7356L AS nonnull_fares#7357L, sum(fare#7351)#7358 AS fare_total#7359]
+
+(6) AdaptiveSparkPlan
+Output [3]: [rows#7355L, nonnull_fares#7357L, fare_total#7359]
+Arguments: isFinalPlan=false
+
+

@@ -9,6 +9,7 @@
 - Caching: no explicit Spark cache; OS, JVM and metadata caches not controlled
 - Timed: query construction, planning, action and collect. Not timed: session startup and ingestion
 - Equal-result test: both returned 72 rows, 72 non-null fares, total 1794.60, with matching payload hashes
+- Query plans: [CSV](results/day01/day01_bronze_4iazftyx/reports/plans/csv.txt) and [Delta v0](results/day01/day01_bronze_4iazftyx/reports/plans/delta_v0.txt)
 
 ## Observed values
 
